@@ -20,11 +20,25 @@ providerRegistry.initialize({
 const app = express();
 
 // ── Security Headers ──────────────────────────────────────────
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 
-// ── CORS — restricted to known frontend URL ───────────────────
+// ── CORS — allow frontend URL and Vercel preview deployments ───────────────────
+const allowedOrigins = [
+  config.frontendUrl,
+  'https://n-banana-ai.vercel.app',
+  ...(process.env.ADDITIONAL_ORIGINS?.split(',') || [])
+].filter(Boolean);
+
 app.use(cors({
-  origin: config.frontendUrl,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export const Register = () => {
@@ -13,6 +13,10 @@ export const Register = () => {
 
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get the intended destination from state (passed from login)
+  const from = location.state?.from?.pathname || '/';
 
   // Simple password strength calculation
   const getPasswordStrength = () => {
@@ -57,7 +61,7 @@ export const Register = () => {
     try {
       await register(name.trim(), email.trim(), password);
       alert(`Welcome to NanoBanana AI, ${name}! 🍌`);
-      navigate('/');
+      navigate(from, { replace: true });
     } catch (err) {
       console.error(err);
       setError(

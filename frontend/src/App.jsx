@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, Navigate } from "react-router-dom";
 
 import { Home }              from "./pages/Home";
 import { About }             from "./pages/About";
@@ -15,6 +15,7 @@ import Error                 from "./pages/Error";
 import { Navbar }            from "./components/Navbar";
 import { Footer }            from "./components/Footer";
 import { AuthProvider }      from "./contexts/AuthContext";
+import { ProtectedRoute }    from "./components/ProtectedRoute";
 
 export default function App() {
   return (
@@ -24,12 +25,12 @@ export default function App() {
         <Routes>
           <Route path="/"                  element={<Home />}              />
           <Route path="/about"             element={<About />}             />
-          <Route path="/cartoon-studio"    element={<CartoonStory />}      />
-          <Route path="/ad-maker"          element={<GenerateAD />}        />
-          <Route path="/time-travel"       element={<TransformPhoto />}    />
-          <Route path="/generate-image"    element={<GenerateImg />}       />
-          <Route path="/generate-animation" element={<GenerateAnimation />} />
-          <Route path="/youtube-studio"    element={<YouTubeStudio />}     />
+          <Route path="/cartoon-studio"    element={<ProtectedRoute><CartoonStory /></ProtectedRoute>}      />
+          <Route path="/ad-maker"          element={<ProtectedRoute><GenerateAD /></ProtectedRoute>}        />
+          <Route path="/time-travel"       element={<ProtectedRoute><TransformPhoto /></ProtectedRoute>}    />
+          <Route path="/generate-image"    element={<ProtectedRoute><GenerateImg /></ProtectedRoute>}       />
+          <Route path="/generate-animation" element={<ProtectedRoute><GenerateAnimation /></ProtectedRoute>} />
+          <Route path="/youtube-studio"    element={<ProtectedRoute><YouTubeStudio /></ProtectedRoute>}     />
           <Route path="/login"             element={<Login />}             />
           <Route path="/register"          element={<Register />}          />
           <Route path="*"                  element={<Error />}             />
