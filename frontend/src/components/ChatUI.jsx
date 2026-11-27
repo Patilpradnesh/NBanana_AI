@@ -163,15 +163,15 @@ const ChatUI = ({ title, apiEndpoint, placeholder, onSendMessage, supportsFileUp
         };
       } else {
         // Text response (description or other content)
-        const content = response.data.data || response.data.body || response.data.response || 'Generated successfully!';
-        const noteMsg = response.data.note ? `\n\n📝 Note: ${response.data.note}` : '';
+        const content = response.data?.data?.content || response.data?.data || response.data?.body || response.data?.response || 'Generated successfully!';
+        const noteMsg = response.data?.note ? `\n\n📝 Note: ${response.data.note}` : '';
         
         botMessage = {
           id: Date.now() + 1,
           type: 'bot',
           content: content + noteMsg,
           timestamp: new Date(),
-          isTextFallback: response.data.type === 'text' && response.data.note
+          isTextFallback: response.data?.type === 'text' && response.data?.note
         };
       }
 
@@ -181,25 +181,22 @@ const ChatUI = ({ title, apiEndpoint, placeholder, onSendMessage, supportsFileUp
       console.error('API Error:', error);
       
       // Get error message from response
-      let errorMsg = 'Sorry, something went wrong. Please try again.';
-      
-      if (error.response?.data?.message) {
-        errorMsg = error.response.data.message;
-      } else if (error.response?.data?.details) {
-        errorMsg = error.response.data.details;
-      } else if (error.message) {
-        errorMsg = error.message;
-      }
+      const errorMsg = error.response?.data?.error?.message 
+        || error.response?.data?.message 
+        || error.response?.data?.details
+        || error.message 
+        || 'Something went wrong. Please try again.';
       
       // Special handling for common errors
+      let displayError = errorMsg;
       if (errorMsg.includes('overloaded') || errorMsg.includes('503')) {
-        errorMsg = '🤖 AI service is temporarily overloaded. I\'m automatically retrying... Please wait a moment and try again.';
+        displayError = '🤖 AI service is temporarily overloaded. I\'m automatically retrying... Please wait a moment and try again.';
       }
       
       const errorMessage = {
         id: Date.now() + 1,
         type: 'bot',
-        content: errorMsg,
+        content: displayError,
         timestamp: new Date(),
         isError: true
       };

@@ -1,19 +1,13 @@
-require('dotenv').config();
-const express =require('express');
-const axios = require('axios');
-const cors = require('cors');
+const app = require('./src/app');
+const config = require('./src/config');
+const logger = require('./src/utils/logger');
 
-const app= express();
+const server = app.listen(config.port, () => {
+  logger.info(`NanoBanana backend running`, { port: config.port, env: config.nodeEnv });
+});
 
-app.use(cors());
-app.use(express.json())
-
-const NBRoutes=require('./routes/NBRoutes');
-app.use('/api',NBRoutes);
-
-app.get('/',(req,res)=>{
-    res.send('NANO BANANA BACKEND')
-})
-
-const port = process.env.PORT|| 5000;
-app.listen(port,()=>console.log(`server is running on port ${port}`))
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM received, shutting down gracefully');
+  server.close(() => process.exit(0));
+});

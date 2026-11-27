@@ -1,100 +1,130 @@
+// ============================================================
+// Navbar.jsx — Replace: frontend/src/components/Navbar.jsx
+// Adds: YouTube Studio menu item
+// ============================================================
+
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-
-  const toggleSidebar = () => {
-    setIsOpen(!isOpen);
-  };
+  const { user, logout, isAuthenticated } = useAuth();
 
   const menuItems = [
-    { path: '/', label: 'Home', icon: '🏠' },
-    { path: '/cartoon-studio', label: 'Cartoon Studio', icon: '🎨' },
-    { path: '/ad-maker', label: 'Ad Maker AI', icon: '📢' },
-    { path: '/time-travel', label: 'Time Travel Camera', icon: '📷' },
-    { path: '/generate-image', label: 'Image Generator', icon: '🖼️' },
-    { path: '/generate-animation', label: 'Animation Maker', icon: '🎬' }
+    { path: '/',                   label: 'Home',               icon: '🏠' },
+    { path: '/youtube-studio',     label: 'YouTube Studio',     icon: '▶️'  },   // ← NEW (moved to top)
+    { path: '/cartoon-studio',     label: 'Cartoon Studio',     icon: '🎨' },
+    { path: '/ad-maker',           label: 'Ad Maker AI',        icon: '📢' },
+    { path: '/time-travel',        label: 'Time Travel Camera', icon: '📷' },
+    { path: '/generate-image',     label: 'Image Generator',    icon: '🖼️'  },
+    { path: '/generate-animation', label: 'Animation Maker',    icon: '🎬' },
+    { path: '/about',              label: 'About',              icon: 'ℹ️'  },
   ];
 
   return (
     <>
-      {/* Hamburger Menu Button - Hidden when sidebar is open */}
-      <button 
-        className={`fixed top-5 left-5 z-50 bg-blue-600 hover:bg-blue-700 text-white w-12 h-12 rounded-xl flex flex-col justify-center items-center gap-1 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 ${isOpen ? 'opacity-0 invisible scale-75' : 'opacity-100 visible scale-100'}`}
-        onClick={toggleSidebar}
+      <button
+        className={`fixed top-5 left-5 z-50 bg-gray-900 hover:bg-gray-800 border border-gray-700 text-white w-11 h-11 rounded-xl flex flex-col justify-center items-center gap-1 transition-all duration-200 shadow-lg ${isOpen ? 'opacity-0 invisible scale-75' : 'opacity-100 visible scale-100'}`}
+        onClick={() => setIsOpen(true)}
       >
-        <span className="w-5 h-0.5 bg-white rounded"></span>
-        <span className="w-5 h-0.5 bg-white rounded"></span>
-        <span className="w-5 h-0.5 bg-white rounded"></span>
+        <span className="w-4 h-0.5 bg-white rounded" />
+        <span className="w-4 h-0.5 bg-white rounded" />
+        <span className="w-4 h-0.5 bg-white rounded" />
       </button>
 
-      {/* Sidebar Overlay */}
-      <div 
-        className={`fixed inset-0 bg-black/50 z-40 transition-all duration-300 ${isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
-        onClick={toggleSidebar}
-      ></div>
+      {/* Overlay */}
+      <div
+        className={`fixed inset-0 bg-black/60 z-40 transition-opacity duration-200 ${isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
+        onClick={() => setIsOpen(false)}
+      />
 
-      {/* Sidebar Navigation */}
-      <nav className={`fixed top-0 left-0 w-80 h-full bg-gradient-to-b from-gray-50 to-white border-r border-gray-200 z-40 flex flex-col shadow-2xl transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        
-        {/* Close Button - X in top right corner of sidebar */}
-        <button 
-          className="absolute top-4 right-4 w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md z-10"
-          onClick={toggleSidebar}
+      {/* Sidebar */}
+      <nav className={`fixed top-0 left-0 w-72 h-full bg-gray-950 border-r border-gray-800 z-50 flex flex-col shadow-2xl transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+
+        {/* Close btn */}
+        <button
+          className="absolute top-4 right-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white rounded-full flex items-center justify-center transition-colors"
+          onClick={() => setIsOpen(false)}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
-        {/* Sidebar Header */}
-        <div className="p-6 pb-5 border-b border-gray-200 bg-gradient-to-r from-blue-600 to-blue-500 text-white">
-          <h2 className="text-xl font-semibold mb-1 bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
-            Nano Banana AI
-          </h2>
-          <p className="text-sm opacity-90 font-light">AI-Powered Creativity</p>
-        </div>
-
-        {/* Sidebar Menu */}
-        <div className="flex-1 p-2 overflow-y-auto">
-          {menuItems.map((item, index) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`flex items-center px-4 py-3 mx-1 my-1 rounded-full text-sm font-medium transition-all duration-200 group relative overflow-hidden ${
-                location.pathname === item.path 
-                  ? 'bg-gradient-to-r from-blue-50 to-blue-100 text-blue-600 font-semibold' 
-                  : 'text-gray-700 hover:text-blue-600 hover:translate-x-1'
-              }`}
-              onClick={() => setIsOpen(false)}
-              style={{ animationDelay: `${index * 0.05}s` }}
-            >
-              <span className="text-lg mr-3 min-w-6 flex items-center justify-center">
-                {item.icon}
-              </span>
-              <span className="truncate">{item.label}</span>
-              
-              {/* Hover background effect */}
-              <div className={`absolute inset-0 bg-gradient-to-r from-blue-50 to-blue-100 rounded-full transition-all duration-300 -z-10 ${
-                location.pathname === item.path ? 'w-full' : 'w-0 group-hover:w-full'
-              }`}></div>
-            </Link>
-          ))}
-        </div>
-
-        {/* Sidebar Footer */}
-        <div className="p-4 border-t border-gray-200 bg-gray-50/80">
-          <div className="flex items-center p-3 bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-blue-500 flex items-center justify-center mr-3 text-white">
-              👤
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-gray-900 mb-0.5">User</p>
-              <p className="text-xs text-gray-500">user@example.com</p>
-            </div>
+        {/* Header */}
+        <div className="p-5 pb-4 border-b border-gray-800">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xl">🍌</span>
+            <h2 className="text-base font-bold text-white">NanoBanana AI</h2>
           </div>
+          <p className="text-xs text-gray-500 pl-7">AI-Powered Creative Studio</p>
+        </div>
+
+        {/* Menu */}
+        <div className="flex-1 overflow-y-auto p-3 space-y-1">
+          {menuItems.map((item) => {
+            const active = location.pathname === item.path;
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setIsOpen(false)}
+                className={`flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+                  active
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                }`}
+              >
+                <span className="text-base mr-3 w-5 text-center">{item.icon}</span>
+                {item.label}
+                {item.path === '/youtube-studio' && (
+                  <span className="ml-auto text-xs bg-red-600 text-white px-1.5 py-0.5 rounded font-semibold">NEW</span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Footer */}
+        <div className="p-4 border-t border-gray-800">
+          {isAuthenticated && user ? (
+            <div className="flex items-center justify-between px-3 py-2 bg-gray-900 rounded-xl border border-gray-800">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-700 flex items-center justify-center text-white text-sm font-bold">
+                  {user.name ? user.name[0].toUpperCase() : 'U'}
+                </div>
+                <div className="max-w-[120px] overflow-hidden text-ellipsis">
+                  <p className="text-xs font-semibold text-white truncate">{user.name}</p>
+                  <p className="text-[10px] text-gray-500 truncate">{user.email}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  logout();
+                  setIsOpen(false);
+                }}
+                className="text-xs text-red-400 hover:text-red-300 font-semibold transition-colors ml-2"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between px-3 py-2 bg-gray-900 rounded-xl border border-gray-800">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white text-sm">👤</div>
+                <div>
+                  <p className="text-xs font-semibold text-white">Guest User</p>
+                  <p className="text-[10px] text-gray-500">Not signed in</p>
+                </div>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                <Link to="/login" onClick={() => setIsOpen(false)} className="text-xs text-blue-400 hover:underline font-semibold">Sign In</Link>
+                <Link to="/register" onClick={() => setIsOpen(false)} className="text-[10px] text-gray-400 hover:underline">Register</Link>
+              </div>
+            </div>
+          )}
         </div>
       </nav>
     </>
